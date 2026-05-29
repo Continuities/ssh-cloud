@@ -1,0 +1,25 @@
+#!/bin/bash
+
+start-app() {
+  local app_name="$1"
+  local server="10.0.0.165"
+  if [[ -z "$app_name" ]]; then
+    echo "Usage: start-app <app_name>"
+    return 1
+  fi
+  echo "Starting '$app_name' on $server..."
+  ssh root@"$server" -p 8022 bash << EOF
+    export NVM_DIR="\$HOME/.nvm"
+    source "\$NVM_DIR/nvm.sh"
+    cd ~/$app_name || { echo "App directory not found"; exit 1; }
+    nohup npm run start >> ~/$app_name/app.log 2>&1 &
+    NPM_PID=\$!
+    sleep 2
+    SH_PID=\$(pgrep -P \$NPM_PID)
+    NODE_PID=\$(pgrep -P \$SH_PID)
+    echo \$NODE_PID > ~/$app_name/app.pid
+    echo "App '$app_name' started with PID: \$NODE_PID"
+EOF
+}
+
+start-app "$@"

@@ -1,0 +1,22 @@
+#!/bin/bash
+
+update-app() {
+  local app_name="$1"
+  local server="10.0.0.165"
+  if [[ -z "$app_name" ]]; then
+    echo "Usage: update-app <app_name>"
+    return 1
+  fi
+  echo "Updating '$app_name' on $server..."
+  ssh root@"$server" -p 8022 bash << EOF
+    export NVM_DIR="\$HOME/.nvm"
+    source "\$NVM_DIR/nvm.sh"
+    cd ~/$app_name || { echo "App directory not found"; exit 1; }
+    git pull origin main || { echo "Failed to pull latest code"; exit 1; }
+    npm install || { echo "Failed to install dependencies"; exit 1; }
+    echo "App '$app_name' updated successfully."
+EOF
+}
+
+update-app "$@"
+
