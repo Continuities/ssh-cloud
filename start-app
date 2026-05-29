@@ -1,12 +1,23 @@
 #!/bin/bash
 
 start-app() {
-  local app_name="$1"
-  local server="10.0.0.165"
-  if [[ -z "$app_name" ]]; then
-    echo "Usage: start-app <app_name>"
+  local config_file=".ssh-cloud"
+
+  if [[ ! -f "$config_file" ]]; then
+    echo "No .ssh-cloud config file found in current directory"
     return 1
   fi
+
+  source "$config_file"
+
+  local app_name="${APP_NAME}"
+  local server="${SERVER}"
+
+  if [[ -z "$app_name" || -z "$server" ]]; then
+    echo "Error: .ssh-cloud must define APP_NAME and SERVER"
+    return 1
+  fi
+
   echo "Starting '$app_name' on $server..."
   ssh root@"$server" -p 8022 bash << EOF
     export NVM_DIR="\$HOME/.nvm"
